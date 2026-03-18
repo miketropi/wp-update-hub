@@ -111,6 +111,7 @@ async function getRelease(owner, repo, { tag, type = 'plugin', mainFile, req } =
     name: meta.name || repo.replace(/[-_]/g, ' '),
     slug,
     version,
+    tag: resolvedTag,
     download_url: downloadUrl,
     requires: meta.requires,
     tested: meta.tested,
