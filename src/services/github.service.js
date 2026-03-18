@@ -1,6 +1,7 @@
 const axios = require('axios');
 const cache = require('../utils/cache');
 const r2 = require('./r2.service');
+const { extractMetadata } = require('./metadata.service');
 const { normalizeVersion } = require('../utils/parser');
 const { mdToHtml } = require('../utils/markdown');
 
@@ -83,8 +84,8 @@ async function ensureCached(owner, repo, releaseData) {
  * When R2 is disabled:
  *   - return our /download proxy URL as download_url
  */
-async function getRelease(owner, repo, { tag, type = 'plugin', req } = {}) {
-  const cacheKey = `${owner}/${repo}:${tag || 'latest'}`;
+async function getRelease(owner, repo, { tag, type = 'plugin', mainFile, req } = {}) {
+  const cacheKey = `${owner}/${repo}:${tag || 'latest'}:${mainFile || '_auto'}`;
   const cached = cache.get(cacheKey);
   if (cached) return cached;
 
@@ -92,6 +93,8 @@ async function getRelease(owner, repo, { tag, type = 'plugin', req } = {}) {
   const version = normalizeVersion(data.tag_name || '');
   const changelog = data.body || '';
   const resolvedTag = data.tag_name;
+
+  const meta = await extractMetadata(owner, repo, resolvedTag, mainFile);
 
   let downloadUrl;
   if (r2.isEnabled()) {
@@ -105,17 +108,17 @@ async function getRelease(owner, repo, { tag, type = 'plugin', req } = {}) {
   const slug = repo.toLowerCase();
 
   const result = {
-    name: repo.replace(/[-_]/g, ' '),
+    name: meta.name || repo.replace(/[-_]/g, ' '),
     slug,
     version,
     download_url: downloadUrl,
-    requires: '5.0',
-    tested: '6.7',
-    requires_php: '7.4',
+    requires: meta.requires,
+    tested: meta.tested,
+    requires_php: meta.requires_php,
     type,
     last_updated: data.published_at || new Date().toISOString(),
     sections: {
-      description: `${repo} – delivered via WP Update Hub.`,
+      description: meta.description || `${repo} – delivered via WP Update Hub.`,
       changelog: mdToHtml(changelog),
     },
   };
