@@ -1,5 +1,8 @@
 {
   "name": "wp-update-hub",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "version": "1.0.0",
   "description": "Custom WordPress update server backed by GitHub releases",
   "main": "src/server.js",
