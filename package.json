@@ -1,0 +1,27 @@
+{
+  "name": "wp-update-hub",
+  "version": "1.0.0",
+  "description": "Custom WordPress update server backed by GitHub releases",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "wordpress",
+    "update-server",
+    "github-releases"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1011.0",
+    "@aws-sdk/s3-request-presigner": "^3.1011.0",
+    "axios": "^1.13.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.1",
+    "helmet": "^8.1.0",
+    "marked": "^17.0.4"
+  }
+}
